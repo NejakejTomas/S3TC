@@ -1,0 +1,9 @@
+<Solution>
+  <Configurations>
+    <BuildType Name="Debug" />
+    <BuildType Name="Release" />
+    <BuildType Name="Original" />
+    <Platform Name="x86" />
+  </Configurations>
+  <Project Path="S3TC.vcxproj" Id="0f1119c7-705c-426b-a68b-b5bddf7135a6" DefaultStartup="true" />
+</Solution>

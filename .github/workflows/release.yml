@@ -1,0 +1,46 @@
+name: Release
+
+on:
+  push:
+    tags: ['**']
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: windows-latest
+    defaults:
+      run:
+        shell: pwsh
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: ./.github/actions/build
+
+      - run: |
+          $hash = (Get-FileHash Original/s3tc.lib -Algorithm SHA256).Hash.ToLower()
+          if ($hash -ne (Get-Content checksum.txt -Raw).Trim()) {
+            throw 'SHA-256 of s3tc.lib does not match checksum.txt'
+          }
+
+      - run: Compress-Archive Original/s3tc.lib, s3_intrf.h, LICENSE, LICENSES Original/s3tc.zip
+
+      - uses: actions/upload-artifact@v7
+        with:
+          path: Original/s3tc.lib
+          archive: false
+          if-no-files-found: error
+
+      - uses: actions/upload-artifact@v7
+        with:
+          path: Original/s3tc.zip
+          archive: false
+          if-no-files-found: error
+
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: >
+          gh release create $env:GITHUB_REF_NAME Original/s3tc.lib Original/s3tc.zip
+          --verify-tag
+          --title $env:GITHUB_REF_NAME

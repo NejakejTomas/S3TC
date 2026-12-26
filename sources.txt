@@ -1,0 +1,3 @@
+# Source files of s3tc.lib in library order.
+s3_intrf.c
+S3_quant.c
